@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=0.5, maximum-scale=5.0, user-scalable=yes"/>
+<title>Pro Shop Drill Sheet</title>
+<style>
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --hdr: 52px;
+  --nav: 60px;
+  --black: #000;
+  --dark: #1a1a1a;
+  --mid: #333;
+  --border: #999;
+  --bg: #d0d0d0;
+  --white: #fff;
+  --accent: #111;
+  --mono: 'Courier New', Courier, monospace;
+  --purple: #5b21b6;
+  --purple-dark: #3b0764;
+  --lime: #84cc16;
+  --lime-bright: #a3e635;
+}
+html, body { height: 100%; }
+body { font-family: var(--mono); background: var(--bg); overflow-x: hidden; }
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.app-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: var(--hdr);
+  background: var(--purple-dark); color: var(--lime-bright);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; border-bottom: 3px solid var(--lime);
+  gap: 10px;
+}
+.app-header h1 { font-size: 1rem; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; color: var(--lime-bright); }
+.hdr-btns { display: flex; gap: 6px; }
+.hbtn {
+  padding: 5px 10px; font-family: var(--mono); font-size: 11px; font-weight: bold;
+  border: 2px solid var(--lime); background: var(--purple-dark); color: var(--lime-bright);
+  cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+  border-radius: 3px; white-space: nowrap; transition: all .12s;
+}
+.hbtn:hover, .hbtn:active { background: var(--lime); color: var(--purple-dark); }
+.hbtn.primary { background: var(--lime); color: var(--purple-dark); font-weight: bold; }
+.hbtn.primary:hover { background: var(--lime-bright); }
+
+/* hamburger for mobile */
+.hbtn-menu { display: none; font-size: 20px; padding: 4px 8px; }
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.app-body {
+  padding-top: var(--hdr);
+  padding-bottom: var(--nav);
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   DRAWER
+═══════════════════════════════════════════ */
+.drawer {
+  position: fixed; top: var(--hdr); left: 0; bottom: 0; z-index: 150;
+  display: flex; align-items: flex-start; pointer-events: none;
+}
+.drawer-panel {
+  width: 280px; height: 100%;
+  background: var(--dark); border-right: 3px solid var(--black);
+  display: flex; flex-direction: column;
+  transform: translateX(-280px);
+  transition: transform .25s ease;
+  pointer-events: all;
+  box-shadow: 4px 0 20px #00000070;
+}
+.drawer.open .drawer-panel { transform: translateX(0); }
+
+.drawer-tab {
+  pointer-events: all;
+  position: absolute; left: 0; top: 56px;
+  width: 34px;
+  background: var(--purple); border: 3px solid var(--lime); border-left: none;
+  border-radius: 0 7px 7px 0;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0; gap: 4px;
+  transition: left .25s ease;
+  box-shadow: 3px 0 10px #00000050;
+  user-select: none;
+}
+.drawer.open .drawer-tab { left: 280px; }
+.drawer-tab .ti { font-size: 15px; }
+.drawer-tab .tl {
+  writing-mode: vertical-rl;
+  font-family: var(--mono); font-size: 8px; font-weight: bold;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--lime-bright); margin-top: 4px;
+}
+.drawer-tab .tc {
+  background: var(--lime); color: var(--purple-dark);
+  font-family: var(--mono); font-size: 9px; font-weight: bold;
+  border-radius: 10px; padding: 1px 5px; margin-top: 4px; min-width: 18px; text-align: center;
+}
+
+.sb-head {
+  padding: 14px 14px 10px; border-bottom: 1px solid #333;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sb-head strong { color: var(--white); font-size: 13px; }
+.sb-head span { font-size: 10px; color: #666; }
+
+.sb-search { padding: 10px 12px; border-bottom: 1px solid #333; }
+.sb-search input {
+  width: 100%; padding: 8px 10px;
+  background: #111; border: 2px solid #333; border-radius: 3px;
+  color: #eee; font-family: var(--mono); font-size: 13px; outline: none;
+}
+.sb-search input:focus { border-color: var(--white); }
+.sb-search input::placeholder { color: #555; }
+
+.sb-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.sb-empty { padding: 20px; font-size: 12px; color: #555; text-align: center; }
+
+.sb-item {
+  padding: 12px 14px; border-left: 3px solid transparent;
+  cursor: pointer; border-bottom: 1px solid #222;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+}
+.sb-item:active { background: #242424; }
+.sb-item.active { border-left-color: var(--white); background: #2e2e2e; }
+.sb-info { overflow: hidden; flex: 1; }
+.sb-name { font-size: 14px; font-weight: bold; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-meta { font-size: 10px; color: #666; margin-top: 2px; }
+.sb-del { background: none; border: none; color: #555; cursor: pointer; font-size: 18px; padding: 4px 6px; flex-shrink: 0; line-height: 1; }
+.sb-del:active { color: #e44; }
+
+.sb-foot { padding: 10px 12px; border-top: 1px solid #333; display: flex; flex-direction: column; gap: 7px; }
+.sb-btn {
+  width: 100%; padding: 9px 10px; font-family: var(--mono);
+  font-size: 12px; font-weight: bold; border: 2px solid #444;
+  background: #111; color: #aaa; cursor: pointer; letter-spacing: 1px;
+  text-transform: uppercase; text-align: center; border-radius: 3px;
+}
+.sb-btn:active { border-color: var(--white); color: var(--white); }
+
+.drawer-overlay {
+  display: none; position: fixed; inset: 0; background: #00000065; z-index: 149;
+}
+.drawer.open ~ .drawer-overlay { display: block; }
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════ */
+.main { padding: 16px; max-width: 880px; margin: 0 auto; }
+
+/* ═══════════════════════════════════════════
+   TABS + ARSENAL
+═══════════════════════════════════════════ */
+.tabbar {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 12px 0 14px;
+}
+.tabbtn {
+  padding: 10px 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 3px solid var(--lime);
+  background: var(--purple-dark);
+  color: var(--lime-bright);
+  box-shadow: 3px 3px 0 var(--black);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tabbtn:active { transform: translate(2px,2px); box-shadow: none; }
+.tabbtn.active { background: var(--lime); color: var(--purple-dark); }
+
+/* Arsenal table */
+.arsenal-wrap { width: 100%; }
+.ars-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.ars-table th {
+  border-bottom: 2px solid var(--black);
+  padding: 6px 6px;
+  text-align: left;
+  font-size: 12px;
+}
+.ars-table td { padding: 6px 6px; }
+.ars-table input[type=text],
+.ars-table input[type=number]{
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #888;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  background: transparent;
+  padding: 4px 2px;
+}
+.ars-table textarea{
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #888;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  background: transparent;
+  padding: 4px 2px;
+  resize: vertical;
+  min-height: 34px;
+}
+.ars-table input[type=checkbox]{
+  width: 20px;
+  height: 20px;
+  border: none;
+  padding: 0;
+  margin: 0 auto;
+  accent-color: #000;
+}
+.ars-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 10px 0 0;
+}
+
+/* OCR review */
+.ocr-box {
+  margin: 14px 0 20px;
+  border: 3px solid var(--black);
+  background: #fff;
+  box-shadow: 4px 4px 0 #888;
+  padding: 12px 12px 14px;
+}
+.ocr-head {
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.ocr-text {
+  width: 100%;
+  min-height: 130px;
+  border: 2px solid #ccc;
+  outline: none;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 10px;
+}
+.ocr-actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════ */
+.empty-state { text-align: center; padding: 60px 20px; font-family: var(--mono); }
+.empty-state h2 {
+  font-size: 1.4rem; border: 3px solid var(--black);
+  padding: 10px 20px; display: inline-block; margin-bottom: 14px;
+}
+.empty-state p { color: #555; margin-bottom: 18px; font-size: 14px; }
+
+/* ═══════════════════════════════════════════
+   DRILL SHEET — DESKTOP SVG VERSION
+═══════════════════════════════════════════ */
+.sheet {
+  background: var(--white); border: 3px solid var(--black);
+  padding: 18px 22px; box-shadow: 4px 4px 0 #888;
+}
+.sheet-title {
+  font-size: 20px; font-weight: bold; text-align: center;
+  border: 3px solid var(--black); padding: 5px; margin-bottom: 10px; letter-spacing: 2px;
+}
+.header-box {
+  border: 2px solid var(--black); padding: 8px 12px; margin-bottom: 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px 20px;
+}
+.hrow { display: flex; align-items: center; gap: 6px; }
+.hrow label { font-weight: bold; font-size: 13px; white-space: nowrap; }
+.hrow input {
+  border: none; border-bottom: 2px solid var(--black); flex: 1;
+  font-size: 14px; font-family: inherit; padding: 2px 4px; outline: none;
+  min-width: 0; background: transparent;
+}
+
+/* SVG diagram */
+.diagram-wrap { border: 2px solid var(--black); margin-bottom: 14px; position: relative; background: var(--white); }
+.diagram-svg { display: block; width: 100%; }
+.diag-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.diag-input {
+  position: absolute; background: transparent; border: none;
+  text-align: center; font-family: var(--mono); font-weight: bold;
+  color: var(--black); outline: none; pointer-events: all; padding: 0;
+}
+.ci-large { font-size: 20px; }
+.ci-small { font-size: 14px; }
+.ci-tiny  { font-size: 11px; }
+
+/* bottom section */
+.bottom-section { display: grid; grid-template-columns: 220px 1fr; gap: 14px; margin-top: 4px; }
+.grip-box, .ball-box { border: 2px solid var(--black); padding: 8px 10px; font-size: 13px; }
+.grip-box label { display: block; margin: 3px 0; cursor: pointer; }
+.grip-box input[type=checkbox] { margin-right: 6px; width: 16px; height: 16px; accent-color: #000; }
+.pap-row { margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.pap-row strong { font-size: 14px; white-space: nowrap; }
+.pap-row input { border: none; border-bottom: 2px solid var(--black); width: 140px; font-size: 14px; font-family: inherit; outline: none; background: transparent; }
+.ball-box table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ball-box th { border-bottom: 2px solid var(--black); padding: 3px 4px; text-align: left; font-size: 12px; }
+.ball-box td { padding: 3px 4px; }
+.ball-box td input { width: 100%; border: none; border-bottom: 1px solid #888; font-size: 13px; font-family: inherit; outline: none; background: transparent; }
+.ball-meta { display: flex; gap: 10px; margin-bottom: 6px; align-items: center; font-size: 13px; flex-wrap: wrap; }
+.ball-meta input { border: none; border-bottom: 2px solid var(--black); font-size: 14px; font-family: inherit; outline: none; width: 80px; background: transparent; }
+
+/* ═══════════════════════════════════════════
+   MOBILE FORM VIEW  (replaces SVG on small screens)
+═══════════════════════════════════════════ */
+.mobile-form { display: none; }
+
+.mf-section {
+  background: var(--white); border: 2px solid var(--black);
+  margin-bottom: 12px; border-radius: 2px;
+}
+.mf-section-head {
+  background: #111; color: var(--white);
+  padding: 9px 14px; font-size: 11px; font-weight: bold;
+  letter-spacing: 2px; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; user-select: none;
+}
+.mf-section-head .mf-arrow { transition: transform .2s; font-size: 14px; }
+.mf-section-head.collapsed .mf-arrow { transform: rotate(-90deg); }
+.mf-section-body { padding: 14px; }
+.mf-section-body.collapsed { display: none; }
+
+.mf-field { margin-bottom: 14px; }
+.mf-field:last-child { margin-bottom: 0; }
+.mf-label {
+  display: block; font-size: 10px; font-weight: bold;
+  letter-spacing: 1.5px; text-transform: uppercase; color: #555; margin-bottom: 5px;
+}
+.mf-input {
+  width: 100%; padding: 10px 12px; font-size: 16px; font-family: var(--mono);
+  border: 2px solid #ccc; border-radius: 3px; background: var(--white);
+  outline: none; transition: border-color .15s;
+  -webkit-appearance: none; appearance: none;
+}
+.mf-input:focus { border-color: var(--black); }
+.mf-input[type=date] { font-size: 15px; }
+
+.mf-row { display: flex; gap: 10px; }
+.mf-row .mf-field { flex: 1; }
+
+/* hand toggle */
+.hand-toggle { display: flex; gap: 0; border: 2px solid var(--black); border-radius: 3px; overflow: hidden; }
+.hand-btn {
+  flex: 1; padding: 10px; font-family: var(--mono); font-size: 14px;
+  font-weight: bold; border: none; background: var(--white); color: #888;
+  cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+  transition: all .15s;
+}
+.hand-btn.active { background: var(--black); color: var(--white); }
+.hand-divider { width: 2px; background: var(--black); }
+
+/* pitch grid */
+.pitch-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.pitch-grid .mf-field { margin-bottom: 0; }
+
+/* circle measurement */
+.circle-meas {
+  border: 3px solid var(--black); border-radius: 50%;
+  width: 90px; height: 90px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 0 auto 10px; background: #f5f5f5;
+}
+.circle-meas .mf-input {
+  border: none; border-bottom: 2px solid var(--black); border-radius: 0;
+  width: 70px; padding: 4px 0; text-align: center; font-size: 18px; font-weight: bold;
+  background: transparent;
+}
+.circle-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #777; margin-bottom: 4px; }
+
+/* checkboxes */
+.mf-check { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; }
+.mf-check input[type=checkbox] { width: 20px; height: 20px; accent-color: #000; flex-shrink: 0; }
+.mf-check span { font-size: 15px; }
+
+/* insert table mobile */
+.insert-table { width: 100%; border-collapse: collapse; }
+.insert-table th { background: #111; color: var(--white); padding: 8px 6px; font-size: 11px; text-align: left; letter-spacing: 1px; }
+.insert-table td { padding: 4px; border-bottom: 1px solid #eee; font-size: 12px; }
+.insert-table td:first-child { font-size: 11px; color: #555; white-space: nowrap; padding-left: 6px; }
+.insert-table td input { width: 100%; border: none; border-bottom: 1px solid #ccc; font-family: var(--mono); font-size: 14px; padding: 4px 2px; outline: none; background: transparent; }
+.insert-table td input:focus { border-bottom-color: var(--black); }
+
+/* notes */
+.mf-textarea {
+  width: 100%; min-height: 80px; padding: 10px 12px;
+  font-family: var(--mono); font-size: 14px;
+  border: 2px solid #ccc; border-radius: 3px; outline: none; resize: vertical;
+  -webkit-appearance: none;
+}
+.mf-textarea:focus { border-color: var(--black); }
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV BAR
+═══════════════════════════════════════════ */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  height: var(--nav);
+  background: var(--purple-dark); border-top: 3px solid var(--lime);
+  display: flex; align-items: stretch;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; cursor: pointer; border: none; background: transparent;
+  color: #c084fc; font-family: var(--mono); font-size: 9px; font-weight: bold;
+  letter-spacing: 1px; text-transform: uppercase;
+  border-right: 1px solid #4c1d95; transition: background .12s;
+  padding: 0 2px;
+}
+.nav-btn:last-child { border-right: none; }
+.nav-btn:active { background: #4c1d95; }
+.nav-btn.primary { color: var(--lime-bright); }
+.nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+.nav-btn.danger { color: #f87171; }
+
+/* desktop action buttons (below sheet, hidden on mobile) */
+.sheet-actions {
+  max-width: 880px; margin: 14px auto 30px;
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+}
+.sab {
+  padding: 10px 22px; font-size: 14px; font-family: var(--mono); font-weight: bold;
+  cursor: pointer; border: 3px solid var(--black); background: var(--white);
+  box-shadow: 3px 3px 0 var(--black);
+  transition: transform .1s, box-shadow .1s; letter-spacing: 1px;
+}
+.sab:hover { transform: translate(1px,1px); box-shadow: 2px 2px 0 var(--black); }
+.sab:active { transform: translate(3px,3px); box-shadow: none; }
+.sab-save  { background: #dcfce7; }
+.sab-new   { background: #ede9fe; }
+.sab-clear { background: #f0fdf4; }
+.sab-print { background: #e9d5ff; }
+.sab-del   { background: #ffebee; }
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: calc(var(--nav) + 12px); left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--black); color: var(--white); font-family: var(--mono);
+  font-size: 13px; font-weight: bold; letter-spacing: 1px;
+  padding: 10px 20px; border: 2px solid var(--white); border-radius: 4px;
+  opacity: 0; transition: all .2s; pointer-events: none; z-index: 999;
+  text-transform: uppercase; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+
+/* Mobile: show the full sheet, horizontally scrollable + pinch-zoomable */
+@media (max-width: 640px) {
+  body { overflow-x: auto; }
+
+  .app-header h1 { font-size: 0.8rem; letter-spacing: 1px; }
+  .hdr-btns .hbtn:not(.hbtn-menu) { display: none; }
+  .hbtn-menu { display: block; }
+
+  /* let the main area scroll horizontally to reveal full sheet */
+  .main { padding: 10px; overflow-x: auto; }
+
+  /* sheet stays at its natural 820px wide — user can scroll/pinch */
+  .sheet { min-width: 820px; }
+
+  /* mobile form stays hidden — we only use the real sheet */
+  .mobile-form { display: none !important; }
+
+  /* bottom nav visible on mobile */
+  .bottom-nav { display: flex; }
+}
+
+@media (min-width: 641px) {
+  .mobile-form { display: none !important; }
+  .bottom-nav { display: none; }
+  .sheet-actions { display: flex; }
+  .hbtn-menu { display: none !important; }
+  .app-body { padding-bottom: 0; }
+}
+
+/* ═══════════════════════════════════════════
+   PRINT
+═══════════════════════════════════════════ */
+@media print {
+  @page { size: letter portrait; margin: 0.3in; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: white !important; }
+  .app-header, .drawer, .drawer-overlay, .sheet-actions, .bottom-nav, #toast, .mobile-form, .tabbar, .ocr-box, .ars-actions { display: none !important; }
+  .app-body { padding: 0 !important; }
+  .main { padding: 0 !important; }
+  .sheet { box-shadow: none !important; border: 3px solid #000 !important; padding: 12px 16px !important; display: block !important; }
+  .diagram-wrap, .bottom-section { page-break-inside: avoid; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <h1>🎳 Pro Shop Drill Sheet</h1>
+  <div class="hdr-btns">
+    <button class="hbtn hbtn-menu" onclick="toggleDrawer()">☰</button>
+    <button class="hbtn primary" onclick="newSheet()" style="display:none" id="hdr-new">+ New</button>
+    <button class="hbtn" onclick="exportAll()" style="display:none" id="hdr-exp">↗ Export</button>
+    <label class="hbtn" style="cursor:pointer;display:none" id="hdr-imp">
+      ↙ Import<input type="file" accept=".json" onchange="importAll(event)" style="display:none">
+    </label>
+  </div>
+</div>
+
+<div class="app-body">
+
+  <!-- DRAWER -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-panel">
+      <div class="sb-head">
+        <strong>🎳 Bowlers</strong>
+        <span id="sb-count"></span>
+      </div>
+      <div class="sb-search">
+        <input type="text" id="sb-search" placeholder="Search by name or date…" oninput="renderSidebar()">
+      </div>
+      <div class="sb-list" id="sb-list"></div>
+      <div class="sb-foot">
+        <button class="sb-btn" onclick="newSheet();closeDrawer();">+ New Bowler</button>
+        <button class="sb-btn" onclick="exportAll()">↗ Export JSON</button>
+        <label class="sb-btn" style="cursor:pointer;">
+          ↙ Scan Handwritten Sheet
+          <input type="file" accept="image/*" capture="environment" onchange="scanHandwritten(event)" style="display:none">
+        </label>
+        <label class="sb-btn" style="cursor:pointer;">
+          ↙ Import JSON
+          <input type="file" accept=".json" onchange="importAll(event)" style="display:none">
+        </label>
+      </div>
+    </div>
+    <div class="drawer-tab" onclick="toggleDrawer()">
+      <span class="ti">🗂</span>
+      <span class="tl">Bowlers</span>
+      <span class="tc" id="tab-count">0</span>
+    </div>
+  </div>
+  <div class="drawer-overlay" onclick="closeDrawer()"></div>
+
+  <!-- MAIN -->
+  <div class="main" id="main-area">
+    <div class="empty-state">
+      <h2>NO BOWLER SELECTED</h2>
+      <p>Open the bowler list or create a new one.</p>
+      <button class="sab sab-new" onclick="newSheet()">+ New Bowler</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bottom-nav">
+  <button class="nav-btn primary" onclick="saveSheet()">
+    <span class="nav-icon">💾</span><span>Save</span>
+  </button>
+  <button class="nav-btn" onclick="toggleDrawer()">
+    <span class="nav-icon">🗂</span><span>Bowlers</span>
+  </button>
+  <button class="nav-btn" onclick="newSheet()">
+    <span class="nav-icon">➕</span><span>New</span>
+  </button>
+  <button class="nav-btn" onclick="clearForm()">
+    <span class="nav-icon">🧹</span><span>Clear</span>
+  </button>
+  <button class="nav-btn danger" onclick="deleteCurrentSheet()">
+    <span class="nav-icon">🗑</span><span>Delete</span>
+  </button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+let sheets = [];
+let currentId = null;
+let activeTab = 'drill';
+try { sheets = JSON.parse(localStorage.getItem('proShopSheets') || '[]'); } catch(e){}
+
+function genId(){ return 'bs_' + Date.now() + '_' + Math.random().toString(36).slice(2,6); }
+function save(){ localStorage.setItem('proShopSheets', JSON.stringify(sheets)); }
+
+const FIELDS = [
+  'h-name','h-date','h-address','h-city','h-state','h-zip','h-phoneH','h-phoneW',
+  'ovalToLeft','ovalToRight',
+  'leftCircle','rightCircle','thumbCircle',
+  'leftRev','leftMid','leftFwd',
+  'rightRev','rightMid','rightFwd',
+  'spanSleeveL','spanSleeveR',
+  'spanL','spanR','fwdPitchCenter',
+  'thumbLeft','thumbRight','thumbFwd',
+  'noteBox','oval','widthVal',
+  'pap','ball','ballWgt','sn',
+  'thumbInsert','thumbStyle','thumbSize',
+  'middleInsert','middleStyle','middleSize',
+  'ringInsert','ringStyle','ringSize'
+];
+
+function collectForm(){
+  const d = { id: currentId };
+  FIELDS.forEach(id => { const el=document.getElementById(id); if(el) d[id]=el.value; });
+  d.hand     = document.querySelector('input[name="hand"]:checked')?.value
+              || (document.querySelector('.hand-btn.active')?.dataset.val) || 'RIGHT';
+  d.gripTip  = document.getElementById('gripTip')?.checked || false;
+  d.gripConv = document.getElementById('gripConv')?.checked || false;
+  d.updatedAt = new Date().toISOString();
+  return d;
+}
+
+function populateForm(d){
+  FIELDS.forEach(id => { const el=document.getElementById(id); if(el && d[id]!==undefined) el.value=d[id]; });
+  // desktop radio
+  const hel = document.getElementById(d.hand==='LEFT' ? 'leftHand' : 'rightHand');
+  if(hel) hel.checked = true;
+  // mobile hand toggle
+  document.querySelectorAll('.hand-btn').forEach(b => b.classList.toggle('active', b.dataset.val === d.hand));
+  if(d.gripTip  !== undefined){ const e=document.getElementById('gripTip');  if(e) e.checked=!!d.gripTip; }
+  if(d.gripConv !== undefined){ const e=document.getElementById('gripConv'); if(e) e.checked=!!d.gripConv; }
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+function toggleDrawer(){ document.getElementById('drawer').classList.toggle('open'); }
+function closeDrawer(){  document.getElementById('drawer').classList.remove('open'); }
+
+function renderSidebar(){
+  const list  = document.getElementById('sb-list');
+  const count = document.getElementById('sb-count');
+  const tabCt = document.getElementById('tab-count');
+  const query = (document.getElementById('sb-search')?.value || '').toLowerCase().trim();
+
+  count.textContent = sheets.length + ' bowler' + (sheets.length!==1?'s':'');
+  tabCt.textContent = sheets.length;
+
+  const filtered = sheets.filter(s =>
+    !query || (s['h-name']||'').toLowerCase().includes(query) || (s['h-date']||'').includes(query)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = `<div class="sb-empty">${query?'No results for "'+query+'"':'No bowlers saved yet'}</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(s=>`
+    <div class="sb-item ${s.id===currentId?'active':''}" onclick="loadSheet('${s.id}');closeDrawer();">
+      <div class="sb-info">
+        <div class="sb-name">${hl(s['h-name']||'(unnamed)',query)}</div>
+        <div class="sb-meta">${s['h-date']||''} ${s.hand?'· '+s.hand:''}</div>
+      </div>
+      <button class="sb-del" onclick="event.stopPropagation();deleteSheet('${s.id}')">✕</button>
+    </div>`).join('');
+}
+
+function hl(text, q){
+  if(!q) return text;
+  const i = text.toLowerCase().indexOf(q);
+  if(i<0) return text;
+  return text.slice(0,i)+'<mark style="background:#fff;color:#000;padding:0 1px;">'+text.slice(i,i+q.length)+'</mark>'+text.slice(i+q.length);
+}
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[ch]));
+}
+
+/* ═══════════════════════════════════════════
+   DESKTOP SHEET HTML
+═══════════════════════════════════════════ */
+function desktopSheetHTML(){
+  return `
+  <div class="sheet" id="printableSheet">
+    <div class="sheet-title">BOWLING BALL DRILL SHEET</div>
+    <div class="header-box">
+      <div class="hrow"><label>Name:</label><input type="text" id="h-name" oninput="liveUpdate()"></div>
+      <div class="hrow"><label>Date:</label><input type="date" id="h-date" oninput="liveUpdate()"></div>
+      <div class="hrow" style="grid-column:1/3"><label>Address:</label><input type="text" id="h-address"></div>
+      <div class="hrow"><label>City:</label><input type="text" id="h-city"></div>
+      <div class="hrow" style="display:flex;gap:10px;">
+        <span style="display:flex;align-items:center;gap:4px;"><label>State:</label><input type="text" id="h-state" maxlength="2" style="width:40px;"></span>
+        <span style="display:flex;align-items:center;gap:4px;"><label>Zip:</label><input type="text" id="h-zip" style="width:80px;"></span>
+      </div>
+      <div class="hrow"><label>Phone (H):</label><input type="text" id="h-phoneH"></div>
+      <div class="hrow"><label>Email:</label><input type="email" id="h-phoneW" placeholder="email@domain.com"></div>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg class="diagram-svg" viewBox="0 0 780 635" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#000"/>
+          </marker>
+        </defs>
+        <text x="330" y="14" text-anchor="middle" font-family="Courier New" font-size="13" font-weight="bold">( ) LEFT HAND</text>
+        <rect x="157" y="22" width="110" height="28" fill="white" stroke="#000" stroke-width="2"/>
+        <text x="450" y="14" text-anchor="middle" font-family="Courier New" font-size="13" font-weight="bold">( ) RIGHT HAND</text>
+        <rect x="513" y="22" width="110" height="28" fill="white" stroke="#000" stroke-width="2"/>
+        <circle cx="211" cy="125" r="64" fill="white" stroke="#000" stroke-width="6"/>
+        <circle cx="569" cy="125" r="64" fill="white" stroke="#000" stroke-width="6"/>
+        <text x="28" y="20"  font-family="Courier New" font-size="10" font-weight="bold" text-anchor="middle">REVERSE</text>
+        <text x="28" y="31"  font-family="Courier New" font-size="10" font-weight="bold" text-anchor="middle">PITCH</text>
+        <text x="28" y="55"  font-family="Courier New" font-size="50" text-anchor="middle">&#8593;</text>
+        <rect x="46" y="33"  width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <rect x="46" y="95"  width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <rect x="46" y="157" width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="28" y="220" font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">FORWARD</text>
+        <text x="28" y="230" font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">PITCH</text>
+        <text x="28" y="204" font-family="Courier New" font-size="50" text-anchor="middle">&#8595;</text>
+        <line x1="46" y1="121" x2="10" y2="121" stroke="#000" stroke-width="2" marker-end="url(#arrR)"/>
+        <text x="752" y="20"  font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">REVERSE</text>
+        <text x="752" y="31"  font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">PITCH</text>
+        <text x="752" y="55"  font-family="Courier New" font-size="50" text-anchor="middle">&#8593;</text>
+        <rect x="678" y="33"  width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <rect x="678" y="95"  width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <rect x="678" y="157" width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="752" y="220" font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">FORWARD</text>
+        <text x="752" y="230" font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">PITCH</text>
+        <text x="752" y="204" font-family="Courier New" font-size="50" text-anchor="middle">&#8595;</text>
+        <line x1="734" y1="121" x2="770" y2="121" stroke="#000" stroke-width="2" marker-end="url(#arrR)"/>
+        <text x="311" y="238" font-family="Courier New" font-size="13" font-weight="bold" text-anchor="middle">Span w/sleeve</text>
+        <rect x="274" y="243" width="75" height="54" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="473" y="238" font-family="Courier New" font-size="13" font-weight="bold" text-anchor="middle">Span w/sleeve</text>
+        <rect x="431" y="243" width="75" height="54" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="241" y="314" font-family="Courier New" font-size="13" font-weight="bold" text-anchor="middle">SPAN</text>
+        <rect x="200" y="318" width="75" height="56" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="539" y="314" font-family="Courier New" font-size="13" font-weight="bold" text-anchor="middle">SPAN</text>
+        <rect x="505" y="318" width="75" height="56" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="390" y="370" font-family="Courier New" font-size="9" font-weight="bold" text-anchor="middle">FORWARD PITCH</text>
+        <rect x="356" y="375" width="68" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <line x1="211" y1="190" x2="365" y2="480" stroke="#000" stroke-width="2"/>
+        <line x1="569" y1="190" x2="413" y2="480" stroke="#000" stroke-width="2"/>
+        <text x="390" y="575" font-family="Courier New" font-size="8" font-weight="bold" text-anchor="middle">REVERSE PITCH</text>
+        <rect x="356" y="580" width="68" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <circle cx="390" cy="500" r="65" fill="white" stroke="#000" stroke-width="6"/>
+        <rect x="260" y="476" width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <line x1="260" y1="502" x2="236" y2="502" stroke="#000" stroke-width="2" marker-end="url(#arrR)"/>
+        <rect x="464" y="476" width="56" height="52" fill="white" stroke="#000" stroke-width="3"/>
+        <line x1="520" y1="502" x2="544" y2="502" stroke="#000" stroke-width="2" marker-end="url(#arrR)"/>
+        <text x="570" y="398" font-family="Courier New" font-size="11" font-weight="bold">NOTES:</text>
+        <rect x="566" y="403" width="208" height="150" fill="white" stroke="#000" stroke-width="3"/>
+        <text x="565" y="590" font-family="Courier New" font-size="12" font-weight="bold">DEGREE OF OVAL:</text>
+        <line x1="675" y1="592" x2="775" y2="592" stroke="#000" stroke-width="1.5"/>
+        <text x="565" y="620" font-family="Courier New" font-size="12" font-weight="bold">WIDTH:</text>
+        <line x1="617" y1="620" x2="775" y2="620" stroke="#000" stroke-width="1.5"/>
+      </svg>
+      <div class="diag-overlay">
+        <input type="radio" id="leftHand"  name="hand" value="LEFT"  style="position:absolute;left:279px;top:0.1%;pointer-events:all;">
+        <input type="radio" id="rightHand" name="hand" value="RIGHT" checked style="position:absolute;left:391px;top:.1%;pointer-events:all;">
+        <input type="text" id="ovalToLeft"  class="diag-input ci-tiny" placeholder="Oval to" style="left:19%;top:3.2%;width:16.2%;height:4.7%;">
+        <input type="text" id="ovalToRight" class="diag-input ci-tiny" placeholder="Oval to" style="left:64.9%;top:3.2%;width:16.2%;height:4.7%;">
+        <input type="text" id="leftCircle"  class="diag-input ci-large" placeholder=""    style="left:22%;top:14%;width:9%;height:11%;">
+        <input type="text" id="rightCircle" class="diag-input ci-large" placeholder=""  style="left:69%;top:14%;width:9%;height:11%;">
+        <input type="text" id="thumbCircle" class="diag-input ci-large" placeholder="" style="left:45%;top:73.5%;width:11%;height:11%;">
+        <input type="text" id="leftRev" class="diag-input ci-small" placeholder="" style="left:5.9%;top:5.5%;width:7.2%;height:8.2%;">
+        <input type="text" id="leftMid" class="diag-input ci-small" placeholder="" style="left:5.9%;top:15.2%;width:7.2%;height:8.2%;">
+        <input type="text" id="leftFwd" class="diag-input ci-small" placeholder="" style="left:5.9%;top:24.4%;width:7.2%;height:8.2%;">
+        <input type="text" id="rightRev" class="diag-input ci-small" placeholder="" style="left:87%;top:5.5%;width:7.2%;height:8.2%;">
+        <input type="text" id="rightMid" class="diag-input ci-small" placeholder="" style="left:87%;top:15.2%;width:7.2%;height:8.2%;">
+        <input type="text" id="rightFwd" class="diag-input ci-small" placeholder="" style="left:87%;top:24.4%;width:7.2%;height:8.2%;">
+        <input type="text" id="spanSleeveL" class="diag-input ci-small" placeholder=""   style="left:33.5%;top:38.6%;width:12.1%;height:8.5%;">
+        <input type="text" id="spanSleeveR" class="diag-input ci-small" placeholder="" style="left:54.1%;top:38.6%;width:12.1%;height:8.5%;">
+        <input type="text" id="spanL" class="diag-input ci-small" placeholder="" style="left:26%;top:50.2%;width:8.7%;height:8.8%;">
+        <input type="text" id="spanR" class="diag-input ci-small" placeholder="" style="left:65.3%;top:50.2%;width:8.7%;height:8.8%;">
+        <input type="text" id="fwdPitchCenter" class="diag-input ci-small" placeholder="" style="left:45.6%;top:59.3%;width:8.7%;height:8.2%;">
+        <input type="text" id="thumbLeft"  class="diag-input ci-small" placeholder="" style="left:33.4%;top:75.3%;width:7.2%;height:8.2%;">
+        <input type="text" id="thumbRight" class="diag-input ci-small" placeholder="" style="left:59.5%;top:75.3%;width:7.2%;height:8.2%;">
+        <input type="text" id="thumbFwd"   class="diag-input ci-small" placeholder="" style="left:45.6%;top:91.5%;width:8.7%;height:8.2%;">
+        <textarea id="noteBox" placeholder="Notes..." style="position:absolute;left:72.8%;top:64%;width:25.1%;height:23.5%;font-size:11px;font-family:'Courier New',monospace;border:none;background:transparent;outline:none;resize:none;pointer-events:all;padding:3px 5px;"></textarea>
+        <input type="text" id="oval"     placeholder="" style="position:absolute;left:89%;top:90.7%;width:8%;font-size:12px;text-align:center;border:none;background:transparent;font-family:'Courier New',monospace;pointer-events:all;outline:none;">
+        <input type="text" id="widthVal" placeholder=""   style="position:absolute;left:89%;top:95.2%;width:8%;font-size:12px;text-align:center;border:none;background:transparent;font-family:'Courier New',monospace;pointer-events:all;outline:none;">
+      </div>
+    </div>
+
+    <div class="bottom-section">
+      <div class="grip-box">
+        <strong>GRIP:</strong>
+        <label><input type="checkbox" id="gripTip"> Finger Tip</label>
+        <label><input type="checkbox" id="gripConv"> Conventional</label>
+        <div class="pap-row"><strong>P.A.P.</strong><input type="text" id="pap" placeholder="4 3/8 · 1/2 up"></div>
+      </div>
+      <div class="ball-box">
+        <div class="ball-meta">
+          <span><strong>BALL:</strong> <input type="text" id="ball"></span>
+          <span><strong>WGT:</strong>  <input type="text" id="ballWgt" placeholder="15"></span>
+          <span><strong>SN:</strong>   <input type="text" id="sn"></span>
+        </div>
+        <table>
+          <tr><th></th><th>INSERT</th><th>STYLE</th><th>SIZE</th></tr>
+          <tr><td>Thumb</td><td><input type="text" id="thumbInsert"></td><td><input type="text" id="thumbStyle"></td><td><input type="text" id="thumbSize"></td></tr>
+          <tr><td>Middle Finger</td><td><input type="text" id="middleInsert"></td><td><input type="text" id="middleStyle"></td><td><input type="text" id="middleSize"></td></tr>
+          <tr><td>Ring Finger</td><td><input type="text" id="ringInsert"></td><td><input type="text" id="ringStyle"></td><td><input type="text" id="ringSize"></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="sab sab-save"  onclick="saveSheet()">💾 Save</button>
+    <button class="sab sab-new"   onclick="newSheet()">+ New Bowler</button>
+    <button class="sab sab-clear" onclick="clearForm()">🧹 Clear</button>
+    <button class="sab sab-print" onclick="window.print()">🖨 Print / PDF</button>
+    <button class="sab sab-del"   onclick="deleteCurrentSheet()">🗑 Delete</button>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   MOBILE FORM HTML
+═══════════════════════════════════════════ */
+function mobileFormHTML(){
+  return `
+  <div class="mobile-form" id="mobileForm">
+
+    <!-- Bowler Info -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        👤 Bowler Info <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <div class="mf-field">
+          <label class="mf-label">Name</label>
+          <input class="mf-input" type="text" id="h-name" placeholder="Full name" oninput="liveUpdate()">
+        </div>
+        <div class="mf-row">
+          <div class="mf-field">
+            <label class="mf-label">Date</label>
+            <input class="mf-input" type="date" id="h-date" oninput="liveUpdate()">
+          </div>
+          <div class="mf-field">
+            <label class="mf-label">Hand</label>
+            <div class="hand-toggle">
+              <button class="hand-btn" data-val="LEFT" onclick="setHand(this)">Left</button>
+              <div class="hand-divider"></div>
+              <button class="hand-btn active" data-val="RIGHT" onclick="setHand(this)">Right</button>
+            </div>
+          </div>
+        </div>
+        <div class="mf-field">
+          <label class="mf-label">Address</label>
+          <input class="mf-input" type="text" id="h-address" placeholder="Street address">
+        </div>
+        <div class="mf-row">
+          <div class="mf-field" style="flex:2">
+            <label class="mf-label">City</label>
+            <input class="mf-input" type="text" id="h-city" placeholder="City">
+          </div>
+          <div class="mf-field" style="flex:1">
+            <label class="mf-label">State</label>
+            <input class="mf-input" type="text" id="h-state" placeholder="IL" maxlength="2">
+          </div>
+          <div class="mf-field" style="flex:1">
+            <label class="mf-label">Zip</label>
+            <input class="mf-input" type="text" id="h-zip" placeholder="60601" inputmode="numeric">
+          </div>
+        </div>
+        <div class="mf-row">
+          <div class="mf-field">
+            <label class="mf-label">Phone (H)</label>
+            <input class="mf-input" type="tel" id="h-phoneH" placeholder="(555) 000-0000">
+          </div>
+          <div class="mf-field">
+            <label class="mf-label">Email</label>
+            <input class="mf-input" type="email" id="h-phoneW" placeholder="email@domain.com">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Oval Measurements -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        ⭕ Oval & Circle Sizes <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <div class="mf-row">
+          <div class="mf-field">
+            <label class="mf-label">Left Circle</label>
+            <div class="circle-meas">
+              <span class="circle-label">Middle</span>
+              <input class="mf-input" type="text" id="leftCircle" placeholder="3/4" inputmode="decimal">
+            </div>
+            <input class="mf-input" type="text" id="ovalToLeft" placeholder="Oval to…" style="font-size:13px;">
+          </div>
+          <div class="mf-field">
+            <label class="mf-label">Right Circle</label>
+            <div class="circle-meas">
+              <span class="circle-label">Ring</span>
+              <input class="mf-input" type="text" id="rightCircle" placeholder="23/32" inputmode="decimal">
+            </div>
+            <input class="mf-input" type="text" id="ovalToRight" placeholder="Oval to…" style="font-size:13px;">
+          </div>
+        </div>
+        <div class="mf-field" style="margin-top:10px;">
+          <label class="mf-label">Thumb Circle</label>
+          <div class="circle-meas" style="width:100px;height:100px;">
+            <span class="circle-label">Thumb</span>
+            <input class="mf-input" type="text" id="thumbCircle" placeholder="1 7/16" inputmode="decimal" style="width:80px;font-size:20px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left Finger Pitches -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        ← Left Finger Pitches <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <p style="font-size:11px;color:#888;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;">Top = Reverse · Middle = Lateral · Bottom = Forward</p>
+        <div class="pitch-grid">
+          <div class="mf-field"><label class="mf-label">Reverse (top)</label><input class="mf-input" type="text" id="leftRev" inputmode="decimal" placeholder=""></div>
+          <div class="mf-field"><label class="mf-label">Lateral (mid)</label><input class="mf-input" type="text" id="leftMid" inputmode="decimal" placeholder="3/8"></div>
+          <div class="mf-field"><label class="mf-label">Forward (bot)</label><input class="mf-input" type="text" id="leftFwd" inputmode="decimal" placeholder=""></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Finger Pitches -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        → Right Finger Pitches <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <p style="font-size:11px;color:#888;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;">Top = Reverse · Middle = Lateral · Bottom = Forward</p>
+        <div class="pitch-grid">
+          <div class="mf-field"><label class="mf-label">Reverse (top)</label><input class="mf-input" type="text" id="rightRev" inputmode="decimal" placeholder=""></div>
+          <div class="mf-field"><label class="mf-label">Lateral (mid)</label><input class="mf-input" type="text" id="rightMid" inputmode="decimal" placeholder="3/8"></div>
+          <div class="mf-field"><label class="mf-label">Forward (bot)</label><input class="mf-input" type="text" id="rightFwd" inputmode="decimal" placeholder=""></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Span -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        📏 Span Measurements <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <div class="mf-row">
+          <div class="mf-field"><label class="mf-label">Span w/Sleeve (L)</label><input class="mf-input" type="text" id="spanSleeveL" inputmode="decimal" placeholder="4 1/8"></div>
+          <div class="mf-field"><label class="mf-label">Span w/Sleeve (R)</label><input class="mf-input" type="text" id="spanSleeveR" inputmode="decimal" placeholder="3 15/16"></div>
+        </div>
+        <div class="mf-row">
+          <div class="mf-field"><label class="mf-label">Span (L)</label><input class="mf-input" type="text" id="spanL" inputmode="decimal" placeholder="4 1/4"></div>
+          <div class="mf-field"><label class="mf-label">Span (R)</label><input class="mf-input" type="text" id="spanR" inputmode="decimal" placeholder="4 1/2"></div>
+        </div>
+        <div class="mf-field"><label class="mf-label">Forward Pitch Center</label><input class="mf-input" type="text" id="fwdPitchCenter" inputmode="decimal" placeholder="3/8"></div>
+      </div>
+    </div>
+
+    <!-- Thumb Pitches -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        👍 Thumb Pitches <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <div class="pitch-grid">
+          <div class="mf-field"><label class="mf-label">Left Lateral</label><input class="mf-input" type="text" id="thumbLeft" inputmode="decimal" placeholder=""></div>
+          <div class="mf-field"><label class="mf-label">Right Lateral</label><input class="mf-input" type="text" id="thumbRight" inputmode="decimal" placeholder=""></div>
+          <div class="mf-field"><label class="mf-label">Reverse Pitch</label><input class="mf-input" type="text" id="thumbFwd" inputmode="decimal" placeholder=""></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Oval / Width -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        📐 Oval &amp; Width <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <div class="mf-row">
+          <div class="mf-field"><label class="mf-label">Degree of Oval</label><input class="mf-input" type="text" id="oval" inputmode="decimal" placeholder="40"></div>
+          <div class="mf-field"><label class="mf-label">Width</label><input class="mf-input" type="text" id="widthVal" inputmode="decimal" placeholder=""></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ball & Grip -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        🎳 Ball &amp; Grip <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <div class="mf-row">
+          <div class="mf-field" style="flex:2"><label class="mf-label">Ball</label><input class="mf-input" type="text" id="ball" placeholder="Ball name"></div>
+          <div class="mf-field"><label class="mf-label">Weight</label><input class="mf-input" type="text" id="ballWgt" inputmode="decimal" placeholder="15"></div>
+          <div class="mf-field"><label class="mf-label">Serial #</label><input class="mf-input" type="text" id="sn" placeholder="SN"></div>
+        </div>
+        <div style="margin: 10px 0;">
+          <strong style="font-size:13px;">GRIP:</strong>
+          <label class="mf-check"><input type="checkbox" id="gripTip"><span>Finger Tip</span></label>
+          <label class="mf-check"><input type="checkbox" id="gripConv"><span>Conventional</span></label>
+        </div>
+        <div class="mf-field"><label class="mf-label">P.A.P.</label><input class="mf-input" type="text" id="pap" placeholder="4 3/8 · 1/2 up"></div>
+      </div>
+    </div>
+
+    <!-- Inserts -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        🔩 Inserts <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body" style="padding:0;">
+        <table class="insert-table">
+          <tr><th>Finger</th><th>Insert</th><th>Style</th><th>Size</th></tr>
+          <tr>
+            <td>Thumb</td>
+            <td><input type="text" id="thumbInsert"></td>
+            <td><input type="text" id="thumbStyle"></td>
+            <td><input type="text" id="thumbSize"></td>
+          </tr>
+          <tr>
+            <td>Middle</td>
+            <td><input type="text" id="middleInsert"></td>
+            <td><input type="text" id="middleStyle"></td>
+            <td><input type="text" id="middleSize"></td>
+          </tr>
+          <tr>
+            <td>Ring</td>
+            <td><input type="text" id="ringInsert"></td>
+            <td><input type="text" id="ringStyle"></td>
+            <td><input type="text" id="ringSize"></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="mf-section">
+      <div class="mf-section-head" onclick="toggleSection(this)">
+        📝 Notes <span class="mf-arrow">▼</span>
+      </div>
+      <div class="mf-section-body">
+        <textarea class="mf-textarea" id="noteBox" placeholder="Additional notes, observations, preferences…"></textarea>
+      </div>
+    </div>
+
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   SECTION TOGGLE (mobile accordion)
+═══════════════════════════════════════════ */
+function toggleSection(head){
+  head.classList.toggle('collapsed');
+  head.nextElementSibling.classList.toggle('collapsed');
+}
+
+/* ═══════════════════════════════════════════
+   HAND TOGGLE (mobile)
+═══════════════════════════════════════════ */
+function setHand(btn){
+  document.querySelectorAll('.hand-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
+function setActiveTab(tab){
+  const next = (tab === 'arsenal') ? 'arsenal' : 'drill';
+  if(next === activeTab) return;
+
+  // Persist currently edited tab before switching.
+  // This prevents the drill inputs from "clearing" when you come back.
+  try { saveSheet({ silent: true }); } catch(e){}
+
+  activeTab = next;
+  renderSheet();
+
+  // Re-hydrate drill inputs after render (since DOM was rebuilt).
+  if(activeTab === 'drill'){
+    const s = currentSheet();
+    if(s) populateForm(s);
+  }
+}
+
+function currentSheet(){
+  if(!currentId) return null;
+  return sheets.find(s => s.id === currentId) || null;
+}
+
+function tabBarHTML(){
+  return `
+    <div class="tabbar">
+      <button class="tabbtn ${activeTab==='drill'?'active':''}" onclick="setActiveTab('drill')">Drill Sheet</button>
+      <button class="tabbtn ${activeTab==='arsenal'?'active':''}" onclick="setActiveTab('arsenal')">Bowler Arsenal</button>
+    </div>`;
+}
+
+function arsenalHTML(){
+  const s = currentSheet();
+  const bowlerName = (s && s['h-name']) ? s['h-name'] : '(unnamed)';
+
+  let arsenal = (s && Array.isArray(s.arsenal)) ? s.arsenal.slice() : [];
+
+  // Backward-compat for older saved data (ballWgt/sn -> lbs/comments)
+  arsenal = arsenal.map(it => {
+    if(!it || typeof it !== 'object') return it;
+    const migrated = {
+      manufacturer: it.manufacturer || '',
+      ball: it.ball || '',
+      lbs: (it.lbs !== undefined ? it.lbs : (it.ballWgt !== undefined ? it.ballWgt : '')) || '',
+      rg: it.rg || '',
+      differential: it.differential || '',
+      intDifferential: it.intDifferential || '',
+      layout: it.layout || '',
+      comments: it.comments !== undefined ? it.comments : (it.sn ? ('SN: ' + it.sn) : ''),
+      currentBag: !!it.currentBag
+    };
+    return migrated;
+  });
+  // If arsenal is empty, show the drill-sheet ball fields as the first editable row.
+  if(arsenal.length === 0 && s && (s.ball || s.ballWgt || s.sn)){
+    arsenal = [{
+      manufacturer: '',
+      ball: s.ball || '',
+      lbs: s.ballWgt || '',
+      rg: '',
+      differential: '',
+      intDifferential: '',
+      layout: '',
+      comments: s.sn ? ('SN: ' + s.sn) : '',
+      currentBag: true
+    }];
+  }
+  const rows = Math.max(arsenal.length, 3);
+
+  let trows = '';
+  for(let i=0;i<rows;i++){
+    const item = arsenal[i] || {};
+    trows += `
+      <tr data-ars-row="${i}">
+        <td><input type="text" id="ars-mfr-${i}" value="${esc(item.manufacturer)}" placeholder="Manufacturer"></td>
+        <td><input type="text" id="ars-ball-${i}" value="${esc(item.ball)}" placeholder="Ball"></td>
+        <td><input type="text" id="ars-lbs-${i}" value="${esc(item.lbs)}" placeholder="Lbs"></td>
+        <td><input type="text" id="ars-rg-${i}" value="${esc(item.rg)}" placeholder="RG"></td>
+        <td><input type="text" id="ars-diff-${i}" value="${esc(item.differential)}" placeholder="Differential"></td>
+        <td><input type="text" id="ars-intdiff-${i}" value="${esc(item.intDifferential)}" placeholder="Int. Differential"></td>
+        <td><input type="text" id="ars-layout-${i}" value="${esc(item.layout)}" placeholder="Layout"></td>
+        <td><textarea id="ars-comments-${i}" placeholder="Comments">${esc(item.comments)}</textarea></td>
+        <td style="text-align:center;">
+          <input type="checkbox" id="ars-current-${i}" ${item.currentBag ? 'checked' : ''}>
+        </td>
+      </tr>`;
+  }
+
+  return `
+    <div class="sheet arsenal-wrap">
+      <div class="sheet-title">BOWLING BALL ARSENAL</div>
+      <div style="text-align:center;color:#444;font-size:13px;margin:8px 0 6px;">
+        Bowler: <strong>${esc(bowlerName)}</strong>
+      </div>
+      <div class="ars-actions">
+        <button class="sab sab-new" onclick="addArsenalRow()">+ Row</button>
+        <button class="sab sab-save" onclick="addBallFromCurrentDrillToArsenal()">+ Add Current Ball</button>
+        <button class="sab sab-save" onclick="saveSheet()">💾 Save Arsenal</button>
+        <button class="sab sab-print" onclick="printArsenal()">🖨 Print Arsenal</button>
+        <button class="sab sab-del" onclick="clearArsenal()">🧹 Clear Arsenal</button>
+      </div>
+      <table class="ars-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">MFR</th>
+            <th style="width:22%;">BALL</th>
+            <th style="width:10%;">LBS</th>
+            <th style="width:10%;">RG</th>
+            <th style="width:12%;">DIFF</th>
+            <th style="width:12%;">INT DIFF</th>
+            <th style="width:16%;">LAYOUT</th>
+            <th style="width:26%;">COMMENTS</th>
+            <th style="width:10%;">CURRENT BAG</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${trows}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderSheet(){
+  const main = document.getElementById('main-area');
+  if(!main) return;
+  main.innerHTML = tabBarHTML() + (activeTab === 'arsenal'
+    ? arsenalHTML()
+    : (desktopSheetHTML() + mobileFormHTML()));
+}
+
+function newSheet(){
+  currentId = genId();
+  activeTab = 'drill';
+  renderSheet();
+  const dEl = document.getElementById('h-date');
+  if(dEl) dEl.value = new Date().toISOString().slice(0,10);
+  renderSidebar();
+}
+
+function loadSheet(id){
+  const s = sheets.find(x => x.id === id);
+  if(!s) return;
+  currentId = id;
+  activeTab = 'drill';
+  renderSheet();
+  populateForm(s);
+  renderSidebar();
+}
+
+function saveSheet(opts){
+  opts = opts || {};
+  if(activeTab === 'arsenal') return saveArsenal(opts);
+  const silent = !!opts.silent;
+  if(!currentId) currentId = genId();
+  const data = collectForm();
+  const idx = sheets.findIndex(s => s.id === currentId);
+  if(idx >= 0) {
+    // Merge to avoid wiping non-drill fields (e.g. `arsenal`) when switching tabs.
+    sheets[idx] = { ...(sheets[idx] || {}), ...data };
+  } else {
+    sheets.push({ ...data, arsenal: [] });
+  }
+  save();
+  if(!silent){ renderSidebar(); toast('SAVED ✓'); }
+}
+
+function saveArsenal(opts){
+  opts = opts || {};
+  const silent = !!opts.silent;
+  if(!currentId) currentId = genId();
+  let idx = sheets.findIndex(s => s.id === currentId);
+  if(idx < 0){
+    sheets.push({ id: currentId, updatedAt: new Date().toISOString(), arsenal: [] });
+    idx = sheets.length - 1;
+  }
+
+  const rows = Array.from(document.querySelectorAll('[data-ars-row]'));
+  if(!rows.length){
+    toast('NO ARSENAL ROWS');
+    return;
+  }
+
+  const arsenal = [];
+  rows.forEach(row => {
+    const i = parseInt(row.getAttribute('data-ars-row') || '', 10);
+    if(Number.isNaN(i)) return;
+    const manufacturer = document.getElementById(`ars-mfr-${i}`)?.value.trim() || '';
+    const ball         = document.getElementById(`ars-ball-${i}`)?.value.trim() || '';
+    const lbs          = document.getElementById(`ars-lbs-${i}`)?.value.trim() || '';
+    const rg           = document.getElementById(`ars-rg-${i}`)?.value.trim() || '';
+    const differential = document.getElementById(`ars-diff-${i}`)?.value.trim() || '';
+    const intDifferential = document.getElementById(`ars-intdiff-${i}`)?.value.trim() || '';
+    const layout       = document.getElementById(`ars-layout-${i}`)?.value.trim() || '';
+    const comments     = document.getElementById(`ars-comments-${i}`)?.value.trim() || '';
+    const currentBag   = !!document.getElementById(`ars-current-${i}`)?.checked;
+
+    if(!manufacturer && !ball && !lbs && !rg && !differential && !intDifferential && !layout && !comments && !currentBag) return;
+    arsenal.push({ manufacturer, ball, lbs, rg, differential, intDifferential, layout, comments, currentBag });
+  });
+
+  sheets[idx].arsenal = arsenal;
+  sheets[idx].updatedAt = new Date().toISOString();
+  save();
+  if(!silent){ renderSidebar(); toast('ARSENAL SAVED ✓'); }
+}
+
+function addArsenalRow(){
+  if(!currentId) currentId = genId();
+  let idx = sheets.findIndex(s => s.id === currentId);
+  if(idx < 0){
+    sheets.push({ id: currentId, updatedAt: new Date().toISOString(), arsenal: [] });
+    idx = sheets.length - 1;
+  }
+  if(!Array.isArray(sheets[idx].arsenal)) sheets[idx].arsenal = [];
+  sheets[idx].arsenal.push({
+    manufacturer: '',
+    ball: '',
+    lbs: '',
+    rg: '',
+    differential: '',
+    intDifferential: '',
+    layout: '',
+    comments: '',
+    currentBag: false
+  });
+  save(); renderSidebar(); renderSheet();
+}
+
+function clearArsenal(){
+  if(!currentId) return;
+  const idx = sheets.findIndex(s => s.id === currentId);
+  if(idx < 0) return;
+  if(!confirm('Clear Bowling Ball Arsenal for this bowler?')) return;
+  sheets[idx].arsenal = [];
+  sheets[idx].updatedAt = new Date().toISOString();
+  save(); renderSheet(); toast('ARSENAL CLEARED');
+}
+
+function addBallFromCurrentDrillToArsenal(){
+  const idx = sheets.findIndex(s => s.id === currentId);
+  if(idx < 0) return;
+  const s = sheets[idx];
+  if(!Array.isArray(s.arsenal)) s.arsenal = [];
+  const ball = s.ball || '';
+  const lbs  = s.ballWgt || '';
+  const sn   = s.sn || '';
+  if(!ball && !lbs && !sn){
+    toast('No current ball in drill sheet');
+    return;
+  }
+  s.arsenal.push({
+    manufacturer: '',
+    ball: ball,
+    lbs: lbs,
+    rg: '',
+    differential: '',
+    intDifferential: '',
+    layout: '',
+    comments: sn ? ('SN: ' + sn) : '',
+    currentBag: true
+  });
+  save(); renderSheet(); toast('ADDED ✓');
+}
+
+function printArsenal(){
+  activeTab = 'arsenal';
+  renderSheet();
+  window.print();
+}
+
+function deleteCurrentSheet(){
+  if(!currentId) return;
+  if(!confirm('Delete this bowler\'s drill sheet?')) return;
+  sheets = sheets.filter(s => s.id !== currentId);
+  currentId = null;
+  save(); renderSidebar();
+  document.getElementById('main-area').innerHTML = `
+    <div class="empty-state">
+      <h2>DELETED</h2>
+      <p>Select a bowler or create a new one.</p>
+      <button class="sab sab-new" onclick="newSheet()">+ New Bowler</button>
+    </div>`;
+}
+
+function deleteSheet(id){
+  if(!confirm('Delete this bowler?')) return;
+  sheets = sheets.filter(s => s.id !== id);
+  if(currentId === id){
+    currentId = null;
+    document.getElementById('main-area').innerHTML = `
+      <div class="empty-state">
+        <h2>DELETED</h2>
+        <p>Select a bowler or create a new one.</p>
+        <button class="sab sab-new" onclick="newSheet()">+ New Bowler</button>
+      </div>`;
+  }
+  save(); renderSidebar(); toast('DELETED');
+}
+
+function clearForm(){
+  document.querySelectorAll('input:not([type=radio]):not([type=file]), textarea').forEach(el => {
+    if(el.closest('.sb-search') || el.closest('.sb-foot')) return;
+    if(el.type==='checkbox') el.checked=false;
+    else el.value='';
+  });
+  document.querySelectorAll('.hand-btn').forEach(b => b.classList.toggle('active', b.dataset.val==='RIGHT'));
+  const dEl = document.getElementById('h-date');
+  if(dEl) dEl.value = new Date().toISOString().slice(0,10);
+}
+
+function liveUpdate(){
+  if(!currentId) return;
+  const idx = sheets.findIndex(s => s.id === currentId);
+  if(idx < 0) return;
+  sheets[idx]['h-name'] = document.getElementById('h-name')?.value || '';
+  sheets[idx]['h-date'] = document.getElementById('h-date')?.value || '';
+  save(); renderSidebar();
+}
+
+function exportAll(){
+  const blob = new Blob([JSON.stringify(sheets,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'drill_sheets.json'; a.click();
+  toast('EXPORTED');
+}
+
+function importAll(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(!Array.isArray(data)) throw new Error();
+      data.forEach(s => {
+        if(!s.id) s.id = genId();
+        const idx = sheets.findIndex(x => x.id === s.id);
+        if(idx>=0) sheets[idx]=s; else sheets.push(s);
+      });
+      save(); renderSidebar();
+      toast('IMPORTED '+data.length+' SHEETS');
+    } catch { toast('INVALID FILE'); }
+  };
+  reader.readAsText(file); e.target.value='';
+}
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ═══════════════════════════════════════════
+   OCR SCAN + AUTO-FILL
+═══════════════════════════════════════════ */
+let tesseractLoadPromise = null;
+
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve();
+  if(tesseractLoadPromise) return tesseractLoadPromise;
+  tesseractLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Failed to load OCR library'));
+    document.head.appendChild(s);
+  });
+  return tesseractLoadPromise;
+}
+
+function cleanNumberToken(raw){
+  let s = String(raw ?? '').trim();
+  s = s.replace(/[|]/g, '/');
+  s = s.replace(/[^\d\/\.\s-]/g, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  return s;
+}
+
+function normalizeDateToISO(raw){
+  const s = String(raw ?? '').trim();
+
+  // yyyy-mm-dd or yyyy/mm/dd
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if(m){
+    const y = m[1];
+    const mo = String(m[2]).padStart(2,'0');
+    const d = String(m[3]).padStart(2,'0');
+    return `${y}-${mo}-${d}`;
+  }
+
+  // mm/dd/yyyy
+  m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2}|\d{4})$/);
+  if(m){
+    let y = m[3];
+    if(y.length === 2) y = '20' + y;
+    const mo = String(m[1]).padStart(2,'0');
+    const d = String(m[2]).padStart(2,'0');
+    return `${y}-${mo}-${d}`;
+  }
+  return '';
+}
+
+function parseOCRTextToDrill(text){
+  const lines = String(text ?? '').replace(/\r/g,'').split('\n').map(l => l.trim()).filter(Boolean);
+  const out = {};
+  const joined = lines.join(' ');
+
+  // Hand detection (avoid matching generic "left/right" labels too aggressively)
+  if(/left\s*hand/i.test(joined)) out.hand = 'LEFT';
+  if(/right\s*hand/i.test(joined)) out.hand = 'RIGHT';
+
+  // Global labeled fields (helps when OCR merges line breaks)
+  {
+    const degM = joined.match(/\bdegree\s*of\s*oval\b\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(degM) out['oval'] = cleanNumberToken(degM[1]);
+
+    const widthM = joined.match(/\bwidth\b\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(widthM) out['widthVal'] = cleanNumberToken(widthM[1]);
+
+    const wgtM = joined.match(/\b(?:wgt|weight)\b\s*[:\-]?\s*([0-9]{1,3})\b/i);
+    if(wgtM) out['ballWgt'] = wgtM[1];
+
+    const snM = joined.match(/\b(?:sn|serial)\b\s*[:\-]?\s*([a-z0-9\-]+)/i);
+    if(snM) out['sn'] = snM[1];
+  }
+
+  // Date anywhere
+  const dateM = joined.match(/\b((?:20\d{2})[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/](?:\d{2}|\d{4}))\b/);
+  if(dateM){
+    const iso = normalizeDateToISO(dateM[1]);
+    if(iso) out['h-date'] = iso;
+  }
+
+  for(const line of lines){
+    const l = line.toLowerCase();
+    let m;
+
+    // Header fields (best-effort)
+    m = line.match(/(?:name|bowler)\s*[:\-]?\s*(.+)$/i);
+    if(m && /name|bowler/i.test(l) && m[1]) out['h-name'] = m[1].trim();
+
+    m = line.match(/address\s*[:\-]?\s*(.+)$/i);
+    if(m && /address/i.test(l)) out['h-address'] = m[1].trim();
+
+    m = line.match(/city\s*[:\-]?\s*(.+)$/i);
+    if(m && /city/i.test(l)) out['h-city'] = m[1].trim();
+
+    m = line.match(/state\s*[:\-]?\s*([a-z]{2})\b/i);
+    if(m && /state/i.test(l)) out['h-state'] = m[1].toUpperCase();
+
+    m = line.match(/\bzip(?:\s*code)?\s*[:\-]?\s*([0-9]{5}(?:-[0-9]{4})?)\b/i);
+    if(m && /zip/i.test(l)) out['h-zip'] = m[1];
+
+    // Phone is messy in OCR; only fill when it looks explicit
+    m = line.match(/phone\s*\(h\)\s*[:\-]?\s*(.+)$/i);
+    if(m && /phone/i.test(l) && /\(h\)/i.test(l)) out['h-phoneH'] = m[1].trim();
+    m = line.match(/phone\s*\(w\)\s*[:\-]?\s*(.+)$/i);
+    if(m && /phone/i.test(l) && /\(w\)/i.test(l)) out['h-phoneW'] = m[1].trim();
+
+    // Circles
+    m = line.match(/left\s*circle\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftCircle'] = cleanNumberToken(m[1]);
+    m = line.match(/right\s*circle\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightCircle'] = cleanNumberToken(m[1]);
+    m = line.match(/thumb\s*circle\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['thumbCircle'] = cleanNumberToken(m[1]);
+
+    // Oval to
+    m = line.match(/oval\s*to\s*left\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['ovalToLeft'] = cleanNumberToken(m[1]);
+    m = line.match(/oval\s*to\s*right\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['ovalToRight'] = cleanNumberToken(m[1]);
+
+    // Pitches (best-effort)
+    m = line.match(/left.*reverse\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftRev'] = cleanNumberToken(m[1]);
+    m = line.match(/reverse\s*pitch.*left\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftRev'] = cleanNumberToken(m[1]);
+    m = line.match(/left.*(lateral|middle)\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftMid'] = cleanNumberToken(m[2]);
+    m = line.match(/lateral.*left\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftMid'] = cleanNumberToken(m[1]);
+    m = line.match(/left.*forward\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftFwd'] = cleanNumberToken(m[1]);
+    m = line.match(/forward\s*pitch.*left\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['leftFwd'] = cleanNumberToken(m[1]);
+
+    m = line.match(/right.*reverse\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightRev'] = cleanNumberToken(m[1]);
+    m = line.match(/reverse\s*pitch.*right\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightRev'] = cleanNumberToken(m[1]);
+    m = line.match(/right.*(lateral|middle)\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightMid'] = cleanNumberToken(m[2]);
+    m = line.match(/lateral.*right\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightMid'] = cleanNumberToken(m[1]);
+    m = line.match(/right.*forward\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightFwd'] = cleanNumberToken(m[1]);
+    m = line.match(/forward\s*pitch.*right\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['rightFwd'] = cleanNumberToken(m[1]);
+
+    // Span
+    m = line.match(/span.*sleeve.*left\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['spanSleeveL'] = cleanNumberToken(m[1]);
+    m = line.match(/span.*sleeve.*right\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['spanSleeveR'] = cleanNumberToken(m[1]);
+
+    m = line.match(/span(?!.*sleeve).*left\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['spanL'] = cleanNumberToken(m[1]);
+    m = line.match(/span(?!.*sleeve).*right\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['spanR'] = cleanNumberToken(m[1]);
+
+    m = line.match(/forward\s*pitch\s*center\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['fwdPitchCenter'] = cleanNumberToken(m[1]);
+
+    // Thumb pitches
+    m = line.match(/thumb.*left.*lateral\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['thumbLeft'] = cleanNumberToken(m[1]);
+    m = line.match(/thumb.*right.*lateral\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['thumbRight'] = cleanNumberToken(m[1]);
+    m = line.match(/lateral.*thumb.*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m && !out['thumbLeft'] && !out['thumbRight']) out['thumbLeft'] = cleanNumberToken(m[1]);
+    m = line.match(/thumb.*reverse\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['thumbFwd'] = cleanNumberToken(m[1]);
+
+    // Oval/Width
+    m = line.match(/(degree\s*of\s*oval|oval\s*degree)\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['oval'] = cleanNumberToken(m[2]);
+    m = line.match(/\bwidth\s*[:\-]?\s*([0-9\/\.\s]+)/i);
+    if(m) out['widthVal'] = cleanNumberToken(m[1]);
+
+    // Grip + PAP
+    if(/finger\s*tip/i.test(l) || /tip\s*grip/i.test(l)) out['gripTip'] = true;
+    if(/conventional/i.test(l) && /grip/i.test(l)) out['gripConv'] = true;
+
+    m = line.match(/(?:p\.?\s*a\.?\s*p\.?|pap)\s*[:\-]?\s*(.+)$/i);
+    if(m && /pap|p\.?\s*a\.?\s*p\.?/i.test(m[0])) out['pap'] = m[1].trim();
+
+    // Ball/weight/SN (only when it looks labeled)
+    m = line.match(/\bball\b\s*[:\-]\s*(.+)$/i);
+    if(m) out['ball'] = m[1].trim();
+    m = line.match(/(?:wgt|weight)\s*[:\-]?\s*([0-9]+)\b/i);
+    if(m) out['ballWgt'] = m[1];
+    m = line.match(/(?:sn|serial\s*#?)\s*[:\-]?\s*([a-z0-9\-]+)/i);
+    if(m) out['sn'] = m[1];
+
+    // Notes (single line only)
+    m = line.match(/notes\s*[:\-]?\s*(.+)$/i);
+    if(m && /notes/i.test(l)) out['noteBox'] = m[1].trim();
+  }
+
+  return out;
+}
+
+function applyParsedToDrill(parsed){
+  if(!parsed) return;
+
+  // Hand
+  if(parsed.hand === 'LEFT' || parsed.hand === 'RIGHT'){
+    const radio = document.getElementById(parsed.hand === 'LEFT' ? 'leftHand' : 'rightHand');
+    if(radio) radio.checked = true;
+    document.querySelectorAll('.hand-btn').forEach(b => b.classList.toggle('active', b.dataset.val === parsed.hand));
+  }
+
+  // Checkboxes
+  const gt = document.getElementById('gripTip');
+  if(gt && parsed.gripTip !== undefined) gt.checked = !!parsed.gripTip;
+  const gc = document.getElementById('gripConv');
+  if(gc && parsed.gripConv !== undefined) gc.checked = !!parsed.gripConv;
+
+  // Text inputs/textarea for known ids
+  Object.keys(parsed).forEach(k => {
+    if(k === 'hand' || k === 'gripTip' || k === 'gripConv') return;
+    const el = document.getElementById(k);
+    if(!el) return;
+    const val = parsed[k];
+    if(val === undefined || val === null) return;
+    el.value = String(val);
+  });
+}
+
+function ensureOCRBox(){
+  let box = document.getElementById('ocrBox');
+  if(box) return box;
+
+  box = document.createElement('div');
+  box.id = 'ocrBox';
+  box.className = 'ocr-box';
+  box.innerHTML = `
+    <div class="ocr-head">OCR Extract (review / re-apply)</div>
+    <textarea id="ocrText" class="ocr-text" placeholder="OCR output will appear here..."></textarea>
+    <div class="ocr-actions">
+      <button class="sab sab-save" onclick="reapplyOCRToForm()">Apply Parsed Values</button>
+      <button class="sab sab-clear" onclick="document.getElementById('ocrBox').style.display='none'">Hide</button>
+    </div>`;
+  document.getElementById('main-area').appendChild(box);
+  return box;
+}
+
+function reapplyOCRToForm(){
+  const ta = document.getElementById('ocrText');
+  const text = ta ? ta.value : '';
+  const parsed = parseOCRTextToDrill(text);
+  applyParsedToDrill(parsed);
+  saveSheet(); // since activeTab is drill during scan/reapply
+  toast('OCR APPLIED ✓');
+}
+
+async function scanHandwritten(e){
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+
+  if(currentId && !confirm('Start OCR and create a NEW bowler entry? (Current edits may not be saved)')) return;
+
+  activeTab = 'drill';
+  newSheet(); // creates UI + a new bowler id
+
+  let text = '';
+  try {
+    toast('LOADING OCR...');
+    await loadTesseract();
+    toast('OCR RUNNING...');
+
+    // Prevent the UI from appearing "stuck" forever.
+    const withTimeout = (p, ms, label) => new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms);
+      p.then(v => { clearTimeout(t); resolve(v); }).catch(err => { clearTimeout(t); reject(err); });
+    });
+
+    const logger = m => {
+      const status = m.status || '';
+      const prog = typeof m.progress === 'number' ? Math.round(m.progress * 100) : null;
+      if(status && prog !== null){
+        toast('OCR ' + status + ' ' + prog + '%');
+      } else if(status){
+        toast('OCR ' + status);
+      }
+    };
+
+    let worker = null;
+    try {
+      // Try the v5+ API where language is passed to createWorker directly.
+      worker = await withTimeout(
+        window.Tesseract.createWorker('eng', {
+          logger,
+          // Explicit paths to avoid hangs when opening from file://
+          workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+          langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/',
+          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2/'
+        }),
+        90000,
+        'OCR worker init'
+      );
+
+      const result = await withTimeout(
+        worker.recognize(file),
+        120000,
+        'OCR recognize'
+      );
+      text = result?.data?.text || '';
+    } finally {
+      if(worker && typeof worker.terminate === 'function') await worker.terminate();
+    }
+  } catch(err){
+    console.error(err);
+    toast('OCR FAILED: ' + (err?.message ? err.message : String(err)));
+    return;
+  }
+
+  const box = ensureOCRBox();
+  const ta = document.getElementById('ocrText');
+  if(ta) ta.value = text;
+  box.style.display = 'block';
+
+  const parsed = parseOCRTextToDrill(text);
+  applyParsedToDrill(parsed);
+
+  let filled = 0;
+  Object.keys(parsed).forEach(k => {
+    const v = parsed[k];
+    if(v === undefined || v === null) return;
+    if(typeof v === 'boolean'){ if(v) filled++; return; }
+    if(String(v).trim() !== '') filled++;
+  });
+
+  saveSheet();
+  toast('OCR FILLED ' + filled + ' ✓');
+}
+
+/* show desktop header buttons on wide screens */
+function checkWidth(){
+  const wide = window.innerWidth >= 641;
+  ['hdr-new','hdr-exp','hdr-imp'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display = wide ? '' : 'none';
+  });
+}
+window.addEventListener('resize', checkWidth);
+checkWidth();
+
+/* INIT */
+renderSidebar();
+if(sheets.length > 0){
+  currentId = sheets[0].id;
+  renderSheet();
+  populateForm(sheets[0]);
+  renderSidebar();
+}
+</script>
+</body>
+</html>
